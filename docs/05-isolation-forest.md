@@ -92,7 +92,7 @@ which you can reproduce exactly — the run is seeded:
 | Input | Event recall | FA / 10k |
 |---|---|---|
 | raw standardised sensors | **0.00** | 0.00 |
-| residuals from lesson 7 | **0.82** | 2.28 |
+| residuals from lesson 7 | **0.82** | 3.41 |
 
 **The raw row is zero, not merely low, and that is the result — not a broken
 build.** At the calibrated threshold the detector fires on essentially nothing,

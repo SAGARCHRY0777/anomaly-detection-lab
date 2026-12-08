@@ -144,6 +144,14 @@ def test_residual_is_small_on_normal_and_large_on_break():
     assert np.abs(R[620:750, 2]).mean() > 5 * np.abs(R[:500, 2]).mean()
 
 
+def test_residuals_never_lag_across_runs():
+    train, _ = data.make_dataset(n_train=3, n_test=0, length=500, seed=2)
+    X, _, _, rid = data.stack(train)
+    det = ResidualDetector(lags=3).fit(X, rid)
+    # Stacked runs are not continuous in time: run 2's first lags must not read run 1's end.
+    assert np.allclose(det.residuals(X, rid), np.vstack([det.residuals(r.X) for r in train]))
+
+
 # ---------------------------------------------------------------- matrix profile
 def test_matrix_profile_matches_brute_force():
     x = np.sin(np.arange(300) / 5) + rng.normal(0, 0.05, 300)

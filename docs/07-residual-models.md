@@ -105,7 +105,7 @@ These rows come from a seeded run of `examples/benchmark.py`; rerun it to reprod
 |---|---|---|---|
 | PCA SPE (best of lessons 4–6) | 0.28 | 0.00 | 51.9 |
 | **residual (ridge)** | 0.82 | 1.14 | 15.4 |
-| iforest on residuals | 0.82 | 2.28 | 15.2 |
+| iforest on residuals | 0.82 | 3.41 | 22.4 |
 | residual + CUSUM | 0.62 | 1.71 | 27.7 |
 
 Per fault type — residual: spike 86%, level shift 86%, drift 100%, **stuck 50%**, noise 86%, correlation break 86%.

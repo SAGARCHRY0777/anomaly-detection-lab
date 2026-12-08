@@ -60,13 +60,17 @@ class ResidualDetector:
         parts = [(self._design(X[run_id == r], j), X[run_id == r, j]) for r in np.unique(run_id)]
         return np.vstack([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
 
-    def residuals(self, X):
-        """(T, d) standardised residuals — each column ~N(0,1) on healthy data."""
+    def residuals(self, X, run_id=None):
+        """(T, d) standardised residuals — each column ~N(0,1) on healthy data. Pass run_id for stacked runs."""
         R = np.empty_like(X, dtype=float)
+        if run_id is not None:
+            for r in np.unique(run_id):
+                R[run_id == r] = self.residuals(X[run_id == r])
+            return R
         for j, (w, b0) in enumerate(self.models_):
             R[:, j] = (X[:, j] - (self._design(X, j) @ w + b0)) / self.res_scale_[j]
         return R
 
-    def score(self, X):
+    def score(self, X, run_id=None):
         """Sum of squared standardised residuals: ~chi^2(d) on healthy data."""
-        return np.sum(self.residuals(X) ** 2, axis=1)
+        return np.sum(self.residuals(X, run_id) ** 2, axis=1)

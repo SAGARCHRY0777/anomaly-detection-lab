@@ -89,7 +89,7 @@ def build_detectors(train_runs, fast: bool):
     dets["residual (ridge)"] = res.score
     # Same Isolation Forest as above, but fed residuals instead of raw values:
     # the algorithm is unchanged, only the representation improved.
-    Rtr = res.residuals(Xtr)[sub]
+    Rtr = res.residuals(Xtr, rid)[sub]
     iso_r = IsolationForest(n_trees=100, seed=0).fit(Rtr)
     dets["iforest on residuals"] = lambda X: iso_r.score(res.residuals(X))
 
