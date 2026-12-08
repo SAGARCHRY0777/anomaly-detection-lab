@@ -4,7 +4,7 @@ Code: `rank_ensemble` in `examples/benchmark.py`, `per_kind_recall` in `src/adla
 
 ## 11.1 Why ensemble: the per-type table
 
-Per-fault-type event recall (benchmark, `--fast`, 2-of-3 debounce):
+Per-fault-type event recall (benchmark, full run, 2-of-3 debounce):
 
 These rows come from a seeded run of `examples/benchmark.py`; rerun it to reproduce them.
 
@@ -40,9 +40,21 @@ z-normalising scores instead fails because score distributions are skewed and he
 | Fisher | $-2\sum_m \ln p_m \sim \chi^2_{2K}$ | pools weak evidence; assumes independence (detectors on the same data are not) |
 | mean / vote | average tail scores, or $k$-of-$K$ | robust, but dilutes specialists |
 
-**The false-alarm price.** OR-ing $K$ detectors adds their false alarms: ENSEMBLE had
-4.0 FA/10k versus 0.8 for its best member. Fix by calibrating the *combined* score on clean data
-(what the code does) and giving each member a stricter α.
+**The false-alarm price.** OR-ing $K$ detectors adds their false alarms. The code already
+calibrates the *combined* score on clean data, and the ensemble still raises more false alarms
+than any one of its members:
+
+| Detector | Event recall | FA / 10k |
+|---|---|---|
+| residual + CUSUM | 0.62 | 1.71 |
+| PCA SPE | 0.28 | 0.00 |
+| stuck detector | 0.15 | 0.85 |
+| z-score (global) | 0.03 | 3.13 |
+| **ENSEMBLE** | 0.68 | 3.98 |
+
+Next steps: give each member a stricter α, and check the ensemble against its strongest single
+detector — here the residual model of lesson 7 has more recall and fewer false alarms than this
+ensemble.
 
 ## 11.4 Choosing members
 

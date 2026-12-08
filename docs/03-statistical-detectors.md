@@ -101,11 +101,14 @@ range, so no distance- or density-based method can see it; a variance test sees 
 
 ## 3.6 What the benchmark says
 
-| detector | raw values | on residuals (lesson 7) |
-|---|---|---|
-| z-score (global) | 0.03 recall, 3.13 FA/10k | — |
-| residual + CUSUM | — | 100% of level shifts and drifts |
-| stuck detector | 100% of stuck faults | — |
+The same tests on raw values and on the residuals of lesson 7, from a seeded run of
+`examples/benchmark.py` (the last three columns are recall per fault type):
+
+| Detector | Input | Event recall | FA / 10k | level_shift | drift | stuck |
+|---|---|---|---|---|---|---|
+| z-score (global) | raw values | 0.03 | 3.13 | 0.00 | 0.00 | 0.17 |
+| stuck detector | raw values | 0.15 | 0.85 | 0.00 | 0.00 | **1.00** |
+| residual + CUSUM | residuals | 0.62 | 1.71 | **0.86** | **0.83** | 0.67 |
 
 The tests are right; the input was wrong. Feed them something stationary.
 

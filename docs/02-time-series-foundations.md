@@ -41,7 +41,11 @@ $$E[x_t] = \mu \quad\text{and}\quad \operatorname{Cov}(x_t, x_{t+h}) = \gamma(h)
 Machine data is **not** stationary: the operating point moves. A global z-score
 $|x-\mu|/\sigma$ uses a $\sigma$ dominated by the *operating range*, not the noise —
 so a fault of 10% rpm is invisible while every fast transient looks alarming.
-Benchmark evidence: global z-score, 15% event recall at 31.7 false alarms / 10k samples.
+Benchmark evidence, from a seeded run of `examples/benchmark.py`:
+
+| Detector | Event recall | FA / 10k |
+|---|---|---|
+| z-score (global) | 0.03 | 3.13 |
 
 The fix is to make the thing you score stationary:
 - **condition** on the operating point (regimes), or

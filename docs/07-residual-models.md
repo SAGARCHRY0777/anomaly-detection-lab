@@ -103,13 +103,19 @@ These rows come from a seeded run of `examples/benchmark.py`; rerun it to reprod
 
 | Detector | Event recall | FA / 10k | Delay |
 |---|---|---|---|
-| PCA SPE (best of lessons 4–6) | 0.28 | 0.00 | 51.9 |
+| PCA SPE (lesson 4) | 0.28 | 0.00 | 51.9 |
 | **residual (ridge)** | 0.82 | 1.14 | 15.4 |
 | iforest on residuals | 0.82 | 3.41 | 22.4 |
 | residual + CUSUM | 0.62 | 1.71 | 27.7 |
 
-Per fault type — residual: spike 86%, level shift 86%, drift 100%, **stuck 50%**, noise 86%, correlation break 86%.
-Residual + CUSUM: level shift 86%, drift 83%, and **stuck 67%** — the one column where adding CUSUM to the residual beats the residual alone.
+Per fault type:
+
+| Detector | spike | level_shift | drift | stuck | noise_burst | correlation |
+|---|---|---|---|---|---|---|
+| residual (ridge) | 0.86 | 0.86 | 1.00 | **0.50** | 0.86 | 0.86 |
+| residual + CUSUM | 0.43 | 0.86 | 0.83 | **0.67** | 0.14 | 0.86 |
+
+Stuck is the one column where adding CUSUM to the residual beats the residual alone.
 
 Why stuck is weak: at the moment a sensor freezes its value equals the prediction, so the residual
 only grows as the operating point moves away. That is the stuck detector's job (lesson 3) —

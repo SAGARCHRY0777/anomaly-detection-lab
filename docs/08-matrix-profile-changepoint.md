@@ -52,10 +52,16 @@ ignore matches within $m/2$ of $i$.
 ### A.5 Choosing $m$ and the catches
 
 - $m$ ≈ the length of the pattern you care about (one cycle, one manoeuvre). Too short: noise; too long: anomaly diluted.
-- z-normalisation **discards level**: level shifts and slow drifts are invisible (benchmark: 0% on both).
+- z-normalisation **discards level**: level shifts and slow drifts are invisible (benchmark below).
 - Flat windows have $\sigma=0$ — z-normalisation undefined. The code clamps σ, which makes a stuck
-  window look maximally strange: why the benchmark shows 100% on *stuck*. An artefact worth knowing.
+  window look maximally strange: why the benchmark catches every *stuck* fault. An artefact worth knowing.
 - Univariate; multi-dimensional variants exist (mSTAMP).
+
+Benchmark recall per fault type, from a seeded run of `examples/benchmark.py`:
+
+| Detector | level_shift | drift | stuck |
+|---|---|---|---|
+| matrix profile | 0.00 | 0.00 | 1.00 |
 
 Demo: sine of period 100 with a 40-sample burst at period 40 at t=1500, $m=100$:
 discord at 1507, MP = 6.55 vs median 1.72.

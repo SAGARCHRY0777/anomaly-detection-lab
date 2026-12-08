@@ -39,7 +39,8 @@ PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
 KINDS = [k[:11] for k in ANOMALY_KINDS]   # as the per-type table prints them
 METRICS = ["recall", "fa", "delay", "pt f1", "pa f1"]
 
-# Labels the README and lessons use -> the name the benchmark prints.
+# Labels the README and lessons use -> the name the benchmark prints. A trailing
+# "(lesson N)" is dropped before the lookup.
 ALIASES = {
     "z-score (global)": "zscore (global)",
     "zscore (global)": "zscore (global)",
@@ -49,8 +50,6 @@ ALIASES = {
     "pca t2": "pca T2",
     "pca t²": "pca T2",
     "pca spe": "pca SPE",
-    "pca spe (best of lessons 4-6)": "pca SPE",
-    "pca spe (best of lessons 4–6)": "pca SPE",
     "isolation forest": "isolation forest",
     "isolation forest (raw sensors)": "isolation forest",
     "raw standardised sensors": "isolation forest",
@@ -138,7 +137,8 @@ def _quoted():
                 continue
             for row in takewhile(lambda r: r.startswith("|"), lines[i + 2:]):
                 cells = _cells(row)
-                detector = ALIASES.get(re.sub(r"[*`]", "", cells[0]).strip().lower())
+                label = re.sub(r"[*`]|\s*\(lesson \d+\)", "", cells[0]).strip().lower()
+                detector = ALIASES.get(label)
                 if detector is None:
                     problems.append(f"{page.name}: row {cells[0].strip()!r} names no detector "
                                     "the benchmark prints (add it to ALIASES?)")

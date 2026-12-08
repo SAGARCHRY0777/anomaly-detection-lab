@@ -112,18 +112,21 @@ These rows come from a seeded run of `examples/benchmark.py`; rerun it to reprod
 |---|---|---|
 | kNN distance | 0.07 | 2.56 |
 | LOF | 0.50 | 4.84 |
+| Mahalanobis (lesson 4) | 0.42 | 2.56 |
+| PCA SPE (lesson 4) | 0.28 | 0.00 |
+| Isolation Forest (lesson 5) | 0.00 | 0.00 |
+| Autoencoder (lesson 9) | 0.50 | 1.71 |
 
 **The gap between these two rows is the lesson.** Both read the same raw space, and the only
 difference is what they compare a point against. kNN scores an *absolute* distance, so on a
 manifold whose density varies by regime it cannot tell "far because faulty" from "far because
-this operating point is simply sparse" — 0.07 recall. LOF divides by the local neighbourhood's
-own density, which cancels that variation, and it becomes the **strongest raw-space detector on
-this benchmark** at 0.50 — ahead of Mahalanobis (0.42), PCA SPE (0.28) and Isolation Forest,
-which scores 0.00.
+this operating point is simply sparse". LOF divides by the local neighbourhood's own density,
+which cancels that variation, and it becomes the **strongest raw-space detector on this
+benchmark**, level with the autoencoder and ahead of Mahalanobis, PCA SPE and Isolation Forest.
 
-It pays for that in the column nobody quotes: **4.84 false alarms per 10k is the worst rate in
-the whole table.** Local normalisation is what lets LOF see a fault in a sparse region, and it is
-also what makes an ordinary sparse transient look like one. The comparison with Isolation Forest
+It pays for that in the column nobody quotes: **LOF's false-alarm rate is the worst of any
+detector in the benchmark.** Local normalisation is what lets LOF see a fault in a sparse
+region, and it is also what makes an ordinary sparse transient look like one. The comparison with Isolation Forest
 is the useful one — axis-parallel cuts cannot represent a curved, varying-density manifold at
 all, while a local density ratio can, at the cost of firing on the manifold's own thin patches.
 
