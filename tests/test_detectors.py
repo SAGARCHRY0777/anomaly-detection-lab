@@ -37,6 +37,15 @@ def test_fault_size_does_not_depend_on_earlier_faults():
     assert np.allclose(a.X[600:700, 2] - clean, b.X[600:700, 2] - clean)
 
 
+def test_injected_events_never_overlap():
+    """Touching events merge into one in segments(y), which corrupts every event metric."""
+    with pytest.raises(ValueError, match="overlap"):
+        data.make_dataset(n_train=0, n_test=20, length=1000, anomalies_per_run=3, seed=3)
+    _, test = data.make_dataset(n_train=16, n_test=20, length=2000, seed=7)   # the benchmark's
+    for run in test:
+        assert len(segments(run.y)) == len(run.events)
+
+
 # ----------------------------------------------------------------- stats
 def test_robust_z_ignores_outliers_but_z_does_not():
     x = rng.normal(0, 1, 1000)

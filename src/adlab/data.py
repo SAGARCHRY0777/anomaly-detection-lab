@@ -177,6 +177,10 @@ def make_dataset(n_train: int = 20, n_test: int = 10, length: int = 2000,
                 start = int(rng.integers(int(0.1 * length), length - duration - 1))
                 if not taken[max(0, start - 50):start + duration + 50].any():
                     break
+            else:
+                # Placing it anyway would merge two events into one in segments(y).
+                raise ValueError(f"no room for {anomalies_per_run} events without overlap in a "
+                                 f"run of {length}; use longer runs or fewer anomalies per run")
             taken[start:start + duration] = True
             inject(run, kind, sensor, start, duration, magnitude=float(rng.uniform(0.8, 1.5)), rng=rng)
         test.append(run)
