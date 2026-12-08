@@ -28,6 +28,15 @@ def test_simulator_is_correlated_and_labels_match_events():
         assert run.y.sum() == sum(e.end - e.start for e in run.events)
 
 
+def test_fault_size_does_not_depend_on_earlier_faults():
+    a, b = data.simulate_run(1000, seed=3), data.simulate_run(1000, seed=3)
+    data.inject(b, "spike", "egt", 200, 1, magnitude=5.0)
+    clean = a.X[600:700, 2].copy()
+    data.inject(a, "level_shift", "egt", 600, 100)
+    data.inject(b, "level_shift", "egt", 600, 100)
+    assert np.allclose(a.X[600:700, 2] - clean, b.X[600:700, 2] - clean)
+
+
 # ----------------------------------------------------------------- stats
 def test_robust_z_ignores_outliers_but_z_does_not():
     x = rng.normal(0, 1, 1000)

@@ -49,6 +49,7 @@ class Run:
     y: np.ndarray                 # (T,) bool, True = anomalous sample (eval only!)
     regime: np.ndarray            # (T,) int regime code
     throttle: np.ndarray          # (T,) hidden control input, [0, 1]
+    spread: np.ndarray            # (d,) std of each noise-free, fault-free signal: inject()'s unit
     events: list[Event] = field(default_factory=list)
     sensors: list[str] = field(default_factory=lambda: list(SENSORS))
 
@@ -106,9 +107,10 @@ def simulate_run(length: int = 2000, seed: int | None = None, ambient: float | N
     oil = _first_order_lag(40 + 0.5 * ambient + 50 * n, tau=120.0, x0=40 + 0.5 * ambient + 10)
 
     X = np.column_stack([speed, fuel, egt, pressure, vibration, oil])
+    spread = X.std(axis=0)
     noise_sd = np.array([0.3, 0.02, 3.0, 0.03, 0.05, 0.2])
     X = X + rng.normal(0, noise_sd, size=X.shape)
-    return Run(X=X, y=np.zeros(length, bool), regime=regime, throttle=u)
+    return Run(X=X, y=np.zeros(length, bool), regime=regime, throttle=u, spread=spread)
 
 
 def inject(run: Run, kind: str, sensor: str, start: int, duration: int,
@@ -119,7 +121,8 @@ def inject(run: Run, kind: str, sensor: str, start: int, duration: int,
     X = run.X
     end = min(start + duration, len(X))
     seg = slice(start, end)
-    scale = X[:, j].std()
+    # From the clean run, not X: X already holds the faults injected before this one.
+    scale = run.spread[j]
 
     if kind == "spike":
         end = start + 1
