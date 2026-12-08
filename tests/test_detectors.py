@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from adlab import data, stats
+from adlab.autoencoder import Autoencoder
 from adlab.changepoint import pelt
 from adlab.evaluate import event_metrics, point_adjust, point_metrics, segments
 from adlab.iforest import IsolationForest, c
@@ -76,6 +77,15 @@ def test_stuck_score_flags_flatline():
     assert s[130:200].min() > s[250:].max()
 
 
+def test_ewma_chart_is_in_its_own_sigma_units():
+    r = np.random.default_rng(1)
+    S = np.array([stats.ewma_chart(x, mu=0, sigma=1, lam=0.1) for x in r.normal(0, 1, (4000, 50))])
+    # In control, every sample -- the early ones too, where Var(z_t) is still growing -- is |N(0,1)|.
+    assert np.allclose(np.mean(S ** 2, axis=0), 1, atol=0.1)
+    # A persistent 1-sigma shift settles at 1 / sqrt(lam / (2 - lam)) = 4.36 (lesson 3.3).
+    assert stats.ewma_chart(np.ones(300), mu=0, sigma=1, lam=0.1)[-1] == pytest.approx(4.36, abs=0.01)
+
+
 # -------------------------------------------------------------- pca / mahal
 def test_pca_matches_sklearn_and_catches_correlation_break():
     from sklearn.decomposition import PCA
@@ -96,6 +106,16 @@ def test_mahalanobis_follows_chi2():
     det = MahalanobisDetector(shrinkage=0).fit(X)
     frac = np.mean(det.score(X) > det.threshold(0.01))
     assert 0.007 < frac < 0.013
+
+
+def test_spe_contributions_add_up_and_name_the_broken_sensor():
+    r = np.random.default_rng(3)
+    z = r.normal(size=(2000, 1))
+    det = PCADetector(n_components=1).fit(np.hstack([z, 2 * z, -z]) + r.normal(0, 0.05, (2000, 3)))
+    broken = np.array([1.0, 2.0, 1.0])              # the third sensor has the wrong sign
+    c = det.contributions(broken)
+    assert c.sum() == pytest.approx(det.spe(broken[None])[0])
+    assert np.argmax(c) == 2
 
 
 # ---------------------------------------------------------------- iforest
@@ -150,6 +170,29 @@ def test_residuals_never_lag_across_runs():
     det = ResidualDetector(lags=3).fit(X, rid)
     # Stacked runs are not continuous in time: run 2's first lags must not read run 1's end.
     assert np.allclose(det.residuals(X, rid), np.vstack([det.residuals(r.X) for r in train]))
+
+
+# ---------------------------------------------------------------- autoencoder
+def test_autoencoder_gradients_match_finite_differences():
+    ae = Autoencoder(hidden=5, bottleneck=2, seed=0)
+    ae._init(3)
+    X = np.random.default_rng(4).normal(size=(20, 3))
+    out, cache = ae._forward(X)
+    grads = ae._backward(cache, out)
+
+    def loss():
+        return np.mean((ae._forward(X)[0] - X) ** 2)
+
+    for name, p in ae.params.items():
+        numeric = np.empty_like(p)
+        for i in np.ndindex(p.shape):
+            old = p[i]
+            p[i] = old + 1e-6
+            up = loss()
+            p[i] = old - 1e-6
+            numeric[i] = (up - loss()) / 2e-6
+            p[i] = old
+        assert np.allclose(grads[name], numeric, rtol=1e-4, atol=1e-8), name
 
 
 # ---------------------------------------------------------------- matrix profile
