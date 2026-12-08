@@ -26,20 +26,20 @@ injects six kinds of fault whose labels are used **only** for scoring.
 
 ## Headline result
 
-`python examples/benchmark.py --fast` (10 test runs, 20 injected events, threshold at a 0.1%
+`python examples/benchmark.py` (20 test runs, 40 injected events, seed 7, threshold at a 0.1%
 false-alarm budget on separate clean runs, 2-of-3 debounce):
 
 | Detector | Event recall | False alarms / 10k samples |
 |---|---|---|
-| z-score (global) | 15% | 31.7 |
-| Isolation Forest (raw sensors) | 10% | 4.0 |
-| PCA SPE | 35% | 0.8 |
-| Autoencoder | 35% | 0.8 |
-| **Residual model (ridge + lags)** | **75%** | **0.8** |
-| Isolation Forest *on residuals* | 75% | 3.2 |
-| Ensemble (residual+CUSUM, SPE, stuck, z) | 80% | 4.0 |
+| z-score (global) | 3% | 3.13 |
+| Isolation Forest (raw sensors) | 0% | 0.00 |
+| PCA SPE | 28% | 0.00 |
+| Autoencoder | 50% | 1.71 |
+| **Residual model (ridge + lags)** | **82%** | **1.14** |
+| Isolation Forest *on residuals* | 82% | 3.41 |
+| Ensemble (residual+CUSUM, SPE, stuck, z) | 68% | 3.98 |
 
-The same Isolation Forest goes from 10% to 75% when fed residuals instead of raw values:
+The same Isolation Forest goes from 0% to 82% when fed residuals instead of raw values:
 **representation beats algorithm**.
 
 ## Quick start
