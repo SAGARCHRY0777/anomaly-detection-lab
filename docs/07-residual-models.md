@@ -83,8 +83,11 @@ add polynomial features or swap ridge for gradient boosting; nothing else change
 
 - **Unobserved inputs.** Ambient temperature is not a sensor in our data, so each run has a small
   residual offset (the unit test sees medians up to ~1σ). Fix properly: add ambient as an input.
-  Fix pragmatically: subtract a per-run baseline estimated during a warm-up window (the benchmark's
-  "residual + CUSUM" subtracts the per-run median — acceptable offline, but it can absorb long faults).
+  Never subtract a median over the whole run: it uses the future, the fault included, so it cannot
+  run live (lesson 12). A warm-up baseline is causal, but check it first: here the first samples are
+  at idle, where the residuals carry idle's own offset (oil temperature is still settling), and
+  subtracting it made the benchmark's "residual + CUSUM" worse. So it subtracts nothing: the
+  offset is below the CUSUM slack $k = 0.5$, and the calibrated threshold covers the rest.
 - **A faulty *input* contaminates other residuals.** If speed breaks, every model using speed
   mispredicts. The pattern still diagnoses: the broken sensor has the largest residual, others
   show a spill-over. (Formal version: structured residuals / fault signature matrix.)
@@ -103,10 +106,10 @@ These rows come from a seeded run of `examples/benchmark.py`; rerun it to reprod
 | PCA SPE (best of lessons 4–6) | 0.28 | 0.00 | 51.9 |
 | **residual (ridge)** | 0.82 | 1.14 | 15.4 |
 | iforest on residuals | 0.82 | 2.28 | 15.2 |
-| residual + CUSUM | 0.53 | 1.42 | 38.7 |
+| residual + CUSUM | 0.62 | 1.71 | 27.7 |
 
 Per fault type — residual: spike 86%, level shift 86%, drift 100%, **stuck 50%**, noise 86%, correlation break 86%.
-Residual + CUSUM: level shift 71%, drift 67%, and **stuck 67%** — the one column where adding CUSUM to the residual beats the residual alone.
+Residual + CUSUM: level shift 86%, drift 83%, and **stuck 67%** — the one column where adding CUSUM to the residual beats the residual alone.
 
 Why stuck is weak: at the moment a sensor freezes its value equals the prediction, so the residual
 only grows as the operating point moves away. That is the stuck detector's job (lesson 3) —

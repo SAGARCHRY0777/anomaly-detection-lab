@@ -40,6 +40,18 @@ def per_run(runs, fn):
     return [fn(r.X) for r in runs]
 
 
+def residual_cusum(res, X):
+    """
+    CUSUM on each standardised residual, with no per-run baseline subtracted. A median over
+    the whole run would use future samples, the fault among them, so it could never run live.
+    A warm-up median is causal but wrong here: at idle the residuals carry idle's own offset
+    (oil temperature is still settling), which made this detector worse. The small bias that
+    unobserved ambient leaves is below the k = 0.5 slack, and the calibrated threshold covers it.
+    """
+    R = res.residuals(X)
+    return np.max([np.maximum(*stats.cusum(R[:, j], 0, 1, k=0.5)) for j in range(R.shape[1])], axis=0)
+
+
 def build_detectors(train_runs, fast: bool):
     Xtr, _, _, rid = data.stack(train_runs)
     sc = Standardizer().fit(Xtr)
@@ -81,11 +93,7 @@ def build_detectors(train_runs, fast: bool):
     iso_r = IsolationForest(n_trees=100, seed=0).fit(Rtr)
     dets["iforest on residuals"] = lambda X: iso_r.score(res.residuals(X))
 
-    def residual_cusum(X):
-        R = res.residuals(X)
-        R = R - np.median(R, axis=0)          # remove per-run bias (unobserved ambient)
-        return np.max([np.maximum(*stats.cusum(R[:, j], 0, 1, k=0.5)) for j in range(R.shape[1])], axis=0)
-    dets["residual + CUSUM"] = residual_cusum
+    dets["residual + CUSUM"] = lambda X: residual_cusum(res, X)
 
     # --- 5. deep ------------------------------------------------------------------
     ae = Autoencoder(hidden=32, bottleneck=3, epochs=15 if fast else 40, lr=2e-3).fit(Xtr)

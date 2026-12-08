@@ -10,13 +10,13 @@ These rows come from a seeded run of `examples/benchmark.py`; rerun it to reprod
 
 | Detector | spike | level_shift | drift | stuck | noise_burst | correlation |
 |---|---|---|---|---|---|---|
-| zscore (global) | 0 | 0 | 0 | 0.17 | 0 | 0 |
-| stuck detector | 0 | 0 | 0 | **1.00** | 0 | 0 |
-| PCA SPE | 0 | 0.29 | 0.50 | 0.17 | 0.43 | 0.29 |
+| zscore (global) | 0.00 | 0.00 | 0.00 | 0.17 | 0.00 | 0.00 |
+| stuck detector | 0.00 | 0.00 | 0.00 | **1.00** | 0.00 | 0.00 |
+| PCA SPE | 0.00 | 0.29 | 0.50 | 0.17 | 0.43 | 0.29 |
 | residual (ridge) | 0.86 | 0.86 | **1.00** | 0.50 | 0.86 | 0.86 |
-| residual + CUSUM | 0.29 | 0.71 | 0.67 | 0.67 | 0.29 | 0.57 |
-| matrix profile | 0 | 0 | 0 | **1.00** | 0 | 0 |
-| **ENSEMBLE** | 0.29 | 0.71 | 0.67 | **1.00** | 0.29 | 0.71 |
+| residual + CUSUM | 0.43 | 0.86 | 0.83 | 0.67 | 0.14 | 0.86 |
+| matrix profile | 0.00 | 0.00 | 0.00 | **1.00** | 0.00 | 0.00 |
+| **ENSEMBLE** | 0.43 | 0.86 | 0.83 | **1.00** | 0.14 | 0.86 |
 
 No detector wins every column; each column has a specialist. Lesson 2's taxonomy predicted
 this: point → statistics, contextual → residual/multivariate, collective → windowed tests.
