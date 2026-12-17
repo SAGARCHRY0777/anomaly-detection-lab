@@ -7,6 +7,8 @@ against a reference implementation, and benchmarked on the same data with the sa
 No real data needed: a physics-style simulator generates correlated engine-like sensors and
 injects six kinds of fault whose labels are used **only** for scoring.
 
+![A simulated temperature fault stays inside the sensor's normal range, but the residual score crosses its alarm threshold for the length of the fault](docs/img/how-it-works.png)
+
 ## Lessons
 
 | # | Lesson | Code |
@@ -41,6 +43,11 @@ false-alarm budget on separate clean runs, 2-of-3 debounce):
 
 The same Isolation Forest goes from 0% to 82% when fed residuals instead of raw values:
 **representation beats algorithm**.
+
+![Bar charts of event recall and false alarms for seven detectors: the residual model catches 82% of faults at 1.14 false alarms per 10k samples](docs/img/results.png)
+
+Both pictures are drawn by `python examples/plot.py` from a fresh run. The data is simulated and the
+benchmark uses one seed, so read the ranking as a lesson, not as a promise about real sensors.
 
 ## Quick start
 
