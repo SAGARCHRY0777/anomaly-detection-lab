@@ -250,6 +250,18 @@ def test_event_metrics():
     a = np.zeros(1000, bool)
     a[110] = True
     a[600:605] = True
-    m = event_metrics(y, a)
+    m = event_metrics([y], [a])
     assert m["event_recall"] == 1 and m["false_alarms"] == 1 and m["mean_delay"] == 10
     assert segments(a) == [(110, 111), (600, 605)]
+
+
+def test_event_tolerance_stops_at_the_run_boundary():
+    """An alarm in run 2 must not count as catching an event at the end of run 1."""
+    y1, y2 = np.zeros(100, bool), np.zeros(100, bool)
+    y1[85:95] = True
+    a1, a2 = np.zeros(100, bool), np.zeros(100, bool)
+    a2[5] = True                       # sample 105 if the runs were concatenated
+    m = event_metrics([y1, y2], [a1, a2])
+    assert m["event_recall"] == 0 and m["false_alarms"] == 1
+    with pytest.raises(TypeError):
+        event_metrics(np.concatenate([y1, y2]), np.concatenate([a1, a2]))

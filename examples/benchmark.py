@@ -163,7 +163,7 @@ def main():
                   for s in test_scores[name]]
         alarms_all[name] = alarms
         a = np.concatenate(alarms)
-        ev = event_metrics(y, a)
+        ev = event_metrics([r.y for r in test], alarms)
         f1 = point_metrics(y, a)["f1"]
         pa = point_metrics(y, point_adjust(y, a))["f1"]
         # delay is undefined when a detector fired on nothing; print a dash
@@ -180,7 +180,9 @@ def main():
         print(f"{name:22s} " + " ".join(f"{pk.get(k, float('nan')):11.2f}" for k in kinds))
 
     print("\nRead it like this:\n"
-          "  * No single detector wins every column - that is the case for an ensemble.\n"
+          "  * No single detector wins every column, but this ENSEMBLE is not the answer either. It takes\n"
+          "    the max over its members, so every member's false alarms become its own. In the default\n"
+          "    run the plain residual (ridge) row beats it on both recall and false alarms. See lesson 11.\n"
           "  * 'PA F1' (point-adjusted) is always >= 'pt F1'; do not trust papers that report only PA.\n"
           "  * FA/10k is what the operator feels. A detector with 100% recall and 50 FA/10k gets muted.\n"
           "  * Spikes are 1 sample long; the 2-of-3 debounce suppresses them on purpose. Try --no-debounce.")

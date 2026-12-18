@@ -20,6 +20,8 @@ These rows come from a seeded run of `examples/benchmark.py`; rerun it to reprod
 
 No detector wins every column; each column has a specialist. Lesson 2's taxonomy predicted
 this: point → statistics, contextual → residual/multivariate, collective → windowed tests.
+Covering the columns is not the same as beating a single detector, though; 11.3 shows this
+ensemble does not.
 
 ## 11.2 Putting scores on one scale
 
@@ -40,9 +42,9 @@ z-normalising scores instead fails because score distributions are skewed and he
 | Fisher | $-2\sum_m \ln p_m \sim \chi^2_{2K}$ | pools weak evidence; assumes independence (detectors on the same data are not) |
 | mean / vote | average tail scores, or $k$-of-$K$ | robust, but dilutes specialists |
 
-**The false-alarm price.** OR-ing $K$ detectors adds their false alarms. The code already
-calibrates the *combined* score on clean data, and the ensemble still raises more false alarms
-than any one of its members:
+**The false-alarm price.** Taking the max over members means any one member's extreme score
+fires the ensemble, so it inherits every member's false alarms. The code calibrates the *combined* score on clean data, and the
+ensemble still raises more false alarms than any one of its members:
 
 | Detector | Event recall | FA / 10k |
 |---|---|---|
@@ -51,15 +53,27 @@ than any one of its members:
 | stuck detector | 0.15 | 0.85 |
 | z-score (global) | 0.03 | 3.13 |
 | **ENSEMBLE** | 0.68 | 3.98 |
+| residual (ridge) (lesson 7) | 0.82 | 1.14 |
 
-Next steps: give each member a stricter α, and check the ensemble against its strongest single
-detector — here the residual model of lesson 7 has more recall and fewer false alarms than this
-ensemble.
+**The honest result: this ensemble is not worth using.** It catches more events than any of its
+members, but it pays with more false alarms than any of them. The plain residual model of
+lesson 7, which is not a member, beats it on both columns. The z-score member shows the problem:
+on its own it catches 3% of faults and raises 3.13 false alarms per 10k samples.
+
+What would likely fix it (not tried here):
+
+- use the residual model itself, the best single detector, as a member;
+- drop members that bring false alarms but few catches (z-score here);
+- keep a member only if the per-type table shows it catches what the others miss. The stuck
+  detector earns its place (stuck: 1.00 against 0.50 for the residual model).
+
+Whatever you change, keep the rule: an ensemble ships only if it beats its best single detector.
 
 ## 11.4 Choosing members
 
 Not the individually best four — the four that **cover the columns**: a set-cover problem over
-fault types. Here: residual + CUSUM (contextual, persistent), PCA SPE (relationships, noise),
+fault types. Coverage is needed but not enough: each member also brings its false alarms (11.3).
+Here: residual + CUSUM (contextual, persistent), PCA SPE (relationships, noise),
 stuck detector (collective), z-score (gross point faults). Stacking (learning combination weights)
 needs labels; with only synthetic labels it overfits the injector — prefer simple rules.
 

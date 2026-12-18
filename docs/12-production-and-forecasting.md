@@ -121,7 +121,7 @@ Public practice data: NASA C-MAPSS turbofan degradation.
 6. Residual models per sensor (ridge → LightGBM), then CUSUM on residuals.
 7. PCA/SPE or autoencoder on residuals or windows for relationship faults.
 8. Thresholds from the false-alarm budget (quantile / POT), debounce, hysteresis.
-9. Ensemble by coverage; add diagnosis payload.
+9. Ensemble by coverage, and keep it only if it beats the best single detector (lesson 11); add diagnosis payload.
 10. Shadow mode → feedback loop → drift monitoring → prognostics on per-run health indicators.
 
 ## Further reading

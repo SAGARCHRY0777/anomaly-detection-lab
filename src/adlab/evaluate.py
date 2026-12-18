@@ -38,31 +38,40 @@ def point_adjust(y, alarm):
     return a
 
 
-def event_metrics(y, alarm, tolerance: int = 20):
+def event_metrics(ys, alarms, tolerance: int = 20):
     """
+    ys, alarms: lists with one label / alarm array per run. Runs are scored one at a time, so
+    an event's +tolerance window and an alarm episode never reach into the next run. (Scoring
+    concatenated runs let an alarm early in run i+1 count as a hit on an event that ended
+    late in run i.)
+
     event_recall     : fraction of true events with >= 1 alarm inside [start, end + tolerance)
     false_alarms     : alarm *episodes* (contiguous runs) that overlap no event (+tolerance)
     fa_per_10k       : false alarm episodes per 10,000 samples of normal time
     mean_delay       : samples from event start to first alarm, over detected events
     """
-    y, a = np.asarray(y, bool), np.asarray(alarm, bool)
-    events = segments(y)
-    near = y.copy()
-    for s, e in events:
-        near[s:min(len(y), e + tolerance)] = True
-    detected, delays = 0, []
-    for s, e in events:
-        hits = np.flatnonzero(a[s:min(len(y), e + tolerance)])
-        if hits.size:
-            detected += 1
-            delays.append(int(hits[0]))
-    fa = sum(1 for s, e in segments(a) if not near[s:e].any())
-    normal_len = max(1, int((~near).sum()))
+    if np.ndim(ys[0]) == 0:
+        raise TypeError("pass one array per run (a list of runs), not one concatenated array")
+    n_events, detected, delays, fa, normal_len = 0, 0, [], 0, 0
+    for y, a in zip(ys, alarms, strict=True):
+        y, a = np.asarray(y, bool), np.asarray(a, bool)
+        events = segments(y)
+        near = y.copy()
+        for s, e in events:
+            near[s:e + tolerance] = True                 # slicing stops at the run's end
+        for s, e in events:
+            hits = np.flatnonzero(a[s:e + tolerance])
+            if hits.size:
+                detected += 1
+                delays.append(int(hits[0]))
+        n_events += len(events)
+        fa += sum(1 for s, e in segments(a) if not near[s:e].any())
+        normal_len += int((~near).sum())
     return {
-        "events": len(events),
-        "event_recall": detected / len(events) if events else float("nan"),
+        "events": n_events,
+        "event_recall": detected / n_events if n_events else float("nan"),
         "false_alarms": fa,
-        "fa_per_10k": 1e4 * fa / normal_len,
+        "fa_per_10k": 1e4 * fa / max(1, normal_len),
         "mean_delay": float(np.mean(delays)) if delays else float("nan"),
     }
 

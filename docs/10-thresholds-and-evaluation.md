@@ -61,7 +61,7 @@ Benchmark, same thresholds, debounce on vs off:
 | Detector | recall (2-of-3) | FA/10k (2-of-3) | recall (raw) | FA/10k (raw) |
 |---|---|---|---|---|
 | residual (ridge) | 0.82 | 1.14 | 0.85 | 4.27 |
-| ENSEMBLE | 0.68 | 3.98 | 0.90 | 5.41 |
+| ENSEMBLE | 0.68 | 3.98 | 0.90 | 6.55 |
 
 **Hysteresis** — separate on/off thresholds (alarm on above $\tau_{on}$, clear below $\tau_{off} < \tau_{on}$) —
 stops chattering when a score hovers at the line.
@@ -90,6 +90,10 @@ papers that report only PA-F1.
 | detection delay | first alarm − event start | "how early?" |
 | per-type recall | recall split by fault kind | "what are we blind to?" |
 | AUC-PR on scores | threshold-free ranking quality | compare detectors before thresholds |
+
+Score each run on its own. If you concatenate runs first, the tolerance window after an
+event at the end of one run reaches into the next, and an unrelated alarm there counts as a
+catch. `event_metrics` takes one array per run for that reason.
 
 ### B.4 Evaluating without real faults: injection done right
 
